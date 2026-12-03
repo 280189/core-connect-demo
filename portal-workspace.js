@@ -1,0 +1,91 @@
+(function(){
+'use strict';
+const host=document.getElementById('cc-portal-interactive');
+if(!host)return;
+const mode=host.dataset.mode==='employee'?'employee':'employer';
+const sections=mode==='employee'?[
+ ['My Overview','My overview','Explore employment details'],
+ ['Opportunities','Opportunities','View available roles and interview progress'],
+ ['My Schedule','My schedule','Inspect shifts and published schedules'],
+ ['My Hours','My hours','Request a punch correction'],
+ ['Messages','Messages','See support conversations'],
+ ['Documents','Documents','View sample acknowledgments'],
+ ['My Pay','My pay','Review fictional pay statements']
+]:[
+ ['Overview','Overview','Inspect employer service activity'],
+ ['My JobOrders','Job orders','Submit staffing requirements'],
+ ['Schedules','Schedules','Review coverage by location'],
+ ['Hours Review','Hours review','Review and approve submitted hours'],
+ ['Messages','Messages','Review employer communications'],
+ ['Service Requests','Service requests','Submit workforce assistance requests'],
+ ['Ride Approvals','Ride approvals','Decide shift-linked transport exceptions']
+];
+const config={
+ employer:{
+ 'Overview':[['Client profile · Employer 001','Manufacturing / Site A','Active'],['Workforce health · Site A','5 assignments / 2 upcoming shifts','Review'],['Open JobOrders · Operations','3 open requests','Open']],
+ 'My JobOrders':[['JO-1042 · Packaging associates','4 openings · 6:00 AM to 2:30 PM','Open'],['JO-1047 · Production lead','1 opening · day shift','Review'],['JO-1049 · Forklift operator','2 openings · weekend','Draft']],
+ 'Schedules':[['Site A · Early shift','Monday–Friday · 6 AM–2:30 PM','Published'],['Site B · Weekend shift','Friday–Sunday · 7 AM–7 PM','Coverage gap'],['Site A · Evening','Monday–Friday · 3 PM–11 PM','Published']],
+ 'Hours Review':[['Timesheet · Worker 001','Week ending Dec 6 · 39.5 hours','Pending'],['Timesheet · Worker 002','Week ending Dec 6 · 40.0 hours','Pending'],['Time exception · Worker 003','Missing check-out · Dec 2','Needs correction']],
+ 'Messages':[['Staffing update','Recruiter · Job order JO-1042','Unread'],['Coverage concern','Workforce coordinator · Site B','Open']],
+ 'Service Requests':[['Replacement request · Site B','Overnight coverage · Dec 5','New'],['Staffing consultation · Site A','Retention and schedule review','In review']],
+ 'Ride Approvals':[['Ride · Worker 004 → Site A','Pickup 5:15 AM · verified shift','Pending'],['Ride · Worker 005 ← Site B','Pickup 11:15 PM · manual exception','Review']]
+ },
+ employee:{
+ 'My Overview':[['Current assignment','Employer 001 · Site A · Production associate','Active'],['Upcoming shift','Dec 7 · 6:00 AM–2:30 PM','Published'],['Open request','Schedule clarification','Open']],
+ 'Opportunities':[['Production Lead · Site A','Day shift · full time','Interview'],['Warehouse Associate · Site B','7 AM–3 PM · weekdays','Available'],['Logistics Floor Lead · Site C','Early shift preferred','Saved']],
+ 'My Schedule':[['Monday · Site A','6:00 AM–2:30 PM · production','Published'],['Tuesday · Site A','6:00 AM–2:30 PM · production','Published'],['Friday · Site A','6:00 AM–2:30 PM · production','Published']],
+ 'My Hours':[['Monday punch · Site A','6:01 AM – 2:32 PM','Recorded'],['Tuesday punch · Site A','Missing clock-out','Needs correction'],['Weekly time summary','Week ending Dec 6 · 31.5 hours','Review']],
+ 'Messages':[['Payroll question','Support specialist · Example thread','Open'],['Schedule change','Scheduling team · Example thread','Unread']],
+ 'Documents':[['Employee handbook','Acknowledgment needed','Needs review'],['Safety orientation','Completion acknowledged','Complete'],['Resume · Demo worker','Employment document','Current']],
+ 'My Pay':[['Pay statement · Nov 27','Gross $750.00 · Sample only','Available'],['Pay statement · Nov 20','Gross $727.50 · Sample only','Available'],['Earned pay request · Example','Eligibility not calculated','Preview only']]
+ }
+};
+const presets=mode==='employee'?{
+ 'My Hours':['Needs correction','Submitted','In review','Resolved'],
+ 'My Schedule':['Published','Request change','Change requested','Confirmed'],
+ 'Documents':['Needs review','Acknowledged','Complete'],
+ 'Opportunities':['Available','Saved','Applied','Interview','Offer'],
+ 'Messages':['Open','Sent','Resolved']
+}:{
+ 'Hours Review':['Pending','Needs correction','Approved','Rejected'],
+ 'My JobOrders':['Draft','Submitted','Open','On hold','Filled','Closed'],
+ 'Schedules':['Draft','Published','Coverage gap','Acknowledged'],
+ 'Ride Approvals':['Pending','Review','Approved','Declined'],
+ 'Messages':['Unread','Open','Responded','Resolved'],
+ 'Service Requests':['New','Submitted','Assigned','In review','Resolved']
+};
+const safeKey='cc-public-preview-'+mode+'-v1';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const base={};
+Object.entries(config[mode]).forEach(([key,rows])=>base[key]=rows.map((a,i)=>({id:key.replace(/\W/g,'').slice(0,4)+'-'+(i+1),title:a[0],detail:a[1],status:a[2],notes:[],at:'Demonstration record'})));
+let data=clone(base);
+try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
+const save=()=>{try{localStorage.setItem(safeKey,JSON.stringify(data))}catch{}};
+let current=sections[0][0],selected='',query='',monthOffset=0,chosenDay=0;
+function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
+function btn(label,fn,cls='p-action'){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b}
+function detailAction(record,label,status){record.status=status;record.notes.push({at:new Date().toLocaleString(),text:label+' → '+status});save();render();notice(label+' saved in this browser (demo only).')}
+function notice(txt){const eln=host.querySelector('#p-flash');if(eln)eln.textContent=txt}
+function makeModal(title,fields,onSubmit){const back=el('div','p-modal-backdrop'),dialog=el('div','p-modal'),h=el('h3','',title),note=el('p','','Fictional demonstration only — do not enter personal or confidential information.'),form=el('form','p-fields');dialog.append(h,note);const controls={};for(const f of fields){const label=el('label','',f.label);let input;if(f.options){input=el('select');for(const option of f.options){let o=el('option','',option);o.value=option;input.append(o)}}else{input=el(f.multiline?'textarea':'input');if(!f.multiline)input.type='text';input.placeholder=f.placeholder||'Example only';input.maxLength=250}input.required=f.required!==false;label.append(input);form.append(label);controls[f.name]=input}
+const footer=el('div','p-tools');footer.style.justifyContent='flex-end';footer.append(btn('Cancel',()=>back.remove()),btn('Save demo record',()=>{if(!form.reportValidity())return;const values={};for(const [k,input] of Object.entries(controls))values[k]=input.value.trim();onSubmit(values);back.remove()},'p-action primary'));form.onsubmit=e=>{e.preventDefault();const saveButton=footer.lastChild;saveButton.click()};dialog.append(form,footer);back.append(dialog);back.addEventListener('click',e=>{if(e.target===back)back.remove()});document.body.append(back);const first=form.querySelector('input,select,textarea');if(first)first.focus()}
+function newRecord(){makeModal('Create '+current.toLowerCase()+' example',[{name:'title',label:'Title / reference',required:true},{name:'detail',label:'Relevant details',required:true},{name:'status',label:'Initial status',options:presets[current]||['New','Review','Complete']}],v=>{let r={id:'D-'+Date.now(),title:v.title,detail:v.detail,status:v.status,notes:[],at:new Date().toLocaleString()};data[current].unshift(r);selected=r.id;save();render();notice('New example created.')})}
+function sendMessage(){makeModal('Compose a demo message',[{name:'title',label:'Subject',required:true},{name:'detail',label:'Message',multiline:true,required:true}],v=>{data.Messages.unshift({id:'MSG-'+Date.now(),title:v.title,detail:v.detail,status:'Sent',notes:[{at:new Date().toLocaleString(),text:'Message prepared in preview; nothing was transmitted.'}],at:'Just now'});current='Messages';selected='';save();render();notice('Example message saved locally. No message was sent.')})}
+function sectionAction(){if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
+function renderCalendar(parent){const block=el('section','p-calendar');const nav=el('div','p-calbar'),date=new Date(2026,11+monthOffset,1);nav.append(btn('←',()=>{monthOffset--;render()}),el('strong','',date.toLocaleString('en-US',{month:'long',year:'numeric'})),btn('→',()=>{monthOffset++;render()}));block.append(nav);const g=el('div','p-caldays');['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>g.append(el('div','p-week',d)));for(let i=0;i<date.getDay();i++)g.append(el('div','p-blank'));const days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();for(let d=1;d<=days;d++){const day=el('button',chosenDay===d?'p-picked':'');day.type='button';day.append(el('strong','',String(d)));let weekday=new Date(date.getFullYear(),date.getMonth(),d).getDay();day.append(el('small','',weekday===0?'No scheduled shift':mode==='employer'?weekday===6?'Weekend coverage':'Site A · Day':weekday===6?'Off':'6 AM–2:30 PM'));day.onclick=()=>{chosenDay=d;selected='';render();notice('Selected '+date.toLocaleString('en-US',{month:'short'})+' '+d+' (fictional shift preview).')};g.append(day)}block.append(g);parent.append(block)}
+function render(){host.replaceChildren();const head=el('div','p-head');const a=el('div');a.append(el('span','eyebrow','CORE CONNECT EMPOWERMENT · '+(mode==='employee'?'EMPLOYEE':'EMPLOYER')+' EXPERIENCE'),el('h2','',mode==='employee'?'Individual workspace':'Employer operations workspace'),el('p','p-muted','Select a section below. Every action shows a fictional example; changes are saved only in this browser.'));head.append(a,el('span','p-tag','Interactive preview · No login'));host.append(head);
+const tabs=el('nav','p-tabs');tabs.setAttribute('aria-label','Portal sections');for(const section of sections){let b=el('button','',section[1]);b.type='button';b.setAttribute('aria-selected',String(section[0]===current));b.onclick=()=>{current=section[0];selected='';query='';render()};tabs.append(b)}host.append(tabs);
+const intro=el('div','p-contenthead'),info=el('div');info.append(el('h3','',current),el('p','p-muted',sections.find(x=>x[0]===current)[2]));const actions=el('div','p-tools');actions.append(btn(current==='Messages'?'Compose message':mode==='employee'&&current==='My Hours'?'Request time correction':'+ Create example',sectionAction,'p-action primary'),btn('Reset examples',()=>{if(confirm('Reset this fictional section to its original records?')){data[current]=clone(base[current]);selected='';save();render()} }));intro.append(info,actions);host.append(intro);
+if(current==='Overview'||current==='My Overview'){let grid=el('div','p-summary');let metrics=mode==='employee'?[['3','Upcoming demo shifts'],['1','Open support question'],['2','Pay statements']]:[['3','Active JobOrders'],['5','Sample workers'],['2','Pending hour reviews']];for(const m of metrics){let box=el('div');box.append(el('strong','',m[0]),el('small','',m[1]));grid.append(box)}host.append(grid)}
+if(current==='My Schedule'||current==='Schedules')renderCalendar(host);
+const layout=el('div','p-layout'),left=el('div','p-box'),right=el('div','p-box p-detail');left.append(el('h4','',current+' · example records'));const search=el('input','p-search');search.type='search';search.placeholder='Find fictional records...';search.value=query;search.setAttribute('aria-label','Search example records');left.append(search);const rows=el('div');left.append(rows);
+function renderRows(){rows.replaceChildren();const list=data[current].filter(r=>(r.title+' '+r.detail+' '+r.status).toLowerCase().includes(query.toLowerCase()));for(const record of list){const b=el('button','p-record'+(selected===record.id?' selected':'')),txt=el('span');txt.append(el('strong','',record.title),el('small','',record.detail));b.append(txt,el('span','p-status',record.status));b.onclick=()=>{selected=record.id;render()};rows.append(b)}if(!list.length)rows.append(el('p','p-empty','No matching examples. Create one to explore this workflow.'))}
+search.oninput=()=>{query=search.value;renderRows()};renderRows();const record=data[current].find(r=>r.id===selected)||data[current][0];if(record){right.append(el('h4','',record.title),el('p','p-muted',record.detail));const dl=el('dl');[['Stage',record.status],['Source','Core Connect demo'],['Recorded',record.at]].forEach(([label,value])=>{dl.append(el('dt','',label),el('dd','',value))});right.append(dl);
+const options=presets[current]||['New','In review','Completed'];let statuses=el('div','p-tools');for(const status of options)statuses.append(btn(status,()=>detailAction(record,'Status',status),status===record.status?'p-action primary':'p-action'));right.append(el('p','p-muted','Choose an example status to see the record update:'),statuses);
+if(current==='Hours Review'){right.append(el('p','p-muted','An employer approval is recorded only in this fictional preview. No time is sent to payroll.'),btn('Approve example hours',()=>detailAction(record,'Hours reviewed','Approved'),'p-action primary'),btn('Request correction',()=>detailAction(record,'Correction requested','Needs correction')))}
+if(current==='My Pay')right.append(el('p','p-alert','This is a fictional statement preview. No bank details or earned-wage transactions are available.'));
+const noteTitle=el('p','p-muted','Add a demo activity note');right.append(noteTitle);const field=el('textarea','p-input');field.rows=2;field.placeholder='Only fictional observations...';right.append(field,btn('Save activity',()=>{if(!field.value.trim())return;record.notes.push({at:new Date().toLocaleString(),text:field.value.trim().slice(0,300)});save();render();notice('Activity saved in browser.')}));const history=el('div','p-history');history.append(el('strong','','Activity history'));if(!record.notes.length)history.append(el('p','','No notes yet. Try a status change or add a note.'));for(const n of record.notes.slice(-5).reverse())history.append(el('p','',n.at+' · '+n.text));right.append(history)
+}else right.append(el('p','p-empty','Choose or create a sample record.'));layout.append(left,right);host.append(layout);host.append(el('p','p-flash',''));host.querySelector('.p-flash').id='p-flash';host.append(el('div','p-alert','PUBLIC DEMO · There is no authentication, production database, actual employer/employee access, payroll execution, or real messaging. Do not enter confidential information. Changes remain in this browser.'));
+}
+render();
+for(const link of document.querySelectorAll('a.tile[href*="portal="]')){let u;try{u=new URL(link.href)}catch{continue}const tab=u.searchParams.get('tab');if(!tab)continue;link.href='#cc-portal-interactive';link.addEventListener('click',e=>{e.preventDefault();if(!sections.some(s=>s[0]===tab))return;current=tab;selected='';query='';render();host.scrollIntoView({behavior:'smooth',block:'start'})})}
+})();
