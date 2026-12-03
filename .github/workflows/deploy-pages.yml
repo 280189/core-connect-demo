@@ -25,6 +25,11 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          name: core-connect-atelier
+      - name: Allow artifact metadata to settle
+        run: sleep 8
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: core-connect-atelier
