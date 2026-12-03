@@ -8,7 +8,7 @@ const sections=mode==='employee'?[
  ['Opportunities','Opportunities','View available roles and interview progress'],
  ['My Schedule','My schedule','Inspect shifts and published schedules'],
  ['My Hours','My hours','Request a punch correction'],
- ['My Recruiter','My recruiter','Message your assigned recruiter'],
+ ['My Empowerment Specialist','My empowerment specialist','Message your assigned empowerment specialist'],
  ['Messages','Support messages','See support conversations'],
  ['Documents','Documents','View sample acknowledgments'],
  ['My Pay','My pay','Review fictional pay statements']
@@ -36,7 +36,7 @@ const config={
  'Opportunities':[['Production Lead · Site A','Day shift · full time','Interview'],['Warehouse Associate · Site B','7 AM–3 PM · weekdays','Available'],['Logistics Floor Lead · Site C','Early shift preferred','Saved']],
  'My Schedule':[['Monday · Site A','6:00 AM–2:30 PM · production','Published'],['Tuesday · Site A','6:00 AM–2:30 PM · production','Published'],['Friday · Site A','6:00 AM–2:30 PM · production','Published']],
  'My Hours':[['Monday punch · Site A','6:01 AM – 2:32 PM','Recorded'],['Tuesday punch · Site A','Missing clock-out','Needs correction'],['Weekly time summary','Week ending Dec 6 · 31.5 hours','Review']],
- 'My Recruiter':[['Assigned recruiter · Recruiter A','Your primary recruiting contact · Example thread','Active']],
+ 'My Empowerment Specialist':[['Assigned empowerment specialist · Empowerment Specialist A','Your assigned empowerment support contact · Example thread','Active']],
  'Messages':[['Payroll question','Support specialist · Example thread','Open'],['Schedule change','Scheduling team · Example thread','Unread']],
  'Documents':[['Employee handbook','Acknowledgment needed','Needs review'],['Safety orientation','Completion acknowledged','Complete'],['Resume · Demo worker','Employment document','Current']],
  'My Pay':[['Pay statement · Nov 27','Gross $750.00 · Sample only','Available'],['Pay statement · Nov 20','Gross $727.50 · Sample only','Available'],['Earned pay request · Example','Eligibility not calculated','Preview only']]
@@ -47,7 +47,7 @@ const presets=mode==='employee'?{
  'My Schedule':['Published','Request change','Change requested','Confirmed'],
  'Documents':['Needs review','Acknowledged','Complete'],
  'Opportunities':['Available','Saved','Applied','Interview','Offer'],
- 'My Recruiter':['Active','Awaiting reply','Follow-up needed'],
+ 'My Empowerment Specialist':['Active','Awaiting reply','Follow-up needed'],
  'Messages':['Open','Sent','Resolved']
 }:{
  'Hours Review':['Pending','Needs correction','Approved','Rejected'],
@@ -62,7 +62,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const base={};
 Object.entries(config[mode]).forEach(([key,rows])=>base[key]=rows.map((a,i)=>({id:key.replace(/\W/g,'').slice(0,4)+'-'+(i+1),title:a[0],detail:a[1],status:a[2],notes:[],at:'Demonstration record'})));
 let data=clone(base);
-try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
+try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){if(mode==='employee'&&Array.isArray(stored['My Recruiter'])&&!stored['My Empowerment Specialist'])stored['My Empowerment Specialist']=stored['My Recruiter'];for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
 const save=()=>{try{localStorage.setItem(safeKey,JSON.stringify(data))}catch{}};
 let current=sections[0][0],selected='',query='',monthOffset=0,chosenDay=0;
 function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
@@ -73,12 +73,12 @@ function makeModal(title,fields,onSubmit){const back=el('div','p-modal-backdrop'
 const footer=el('div','p-tools');footer.style.justifyContent='flex-end';footer.append(btn('Cancel',()=>back.remove()),btn('Save demo record',()=>{if(!form.reportValidity())return;const values={};for(const [k,input] of Object.entries(controls))values[k]=input.value.trim();onSubmit(values);back.remove()},'p-action primary'));form.onsubmit=e=>{e.preventDefault();const saveButton=footer.lastChild;saveButton.click()};dialog.append(form,footer);back.append(dialog);back.addEventListener('click',e=>{if(e.target===back)back.remove()});document.body.append(back);const first=form.querySelector('input,select,textarea');if(first)first.focus()}
 function newRecord(){makeModal('Create '+current.toLowerCase()+' example',[{name:'title',label:'Title / reference',required:true},{name:'detail',label:'Relevant details',required:true},{name:'status',label:'Initial status',options:presets[current]||['New','Review','Complete']}],v=>{let r={id:'D-'+Date.now(),title:v.title,detail:v.detail,status:v.status,notes:[],at:new Date().toLocaleString()};data[current].unshift(r);selected=r.id;save();render();notice('New example created.')})}
 function sendMessage(){makeModal('Compose a demo message',[{name:'title',label:'Subject',required:true},{name:'detail',label:'Message',multiline:true,required:true}],v=>{data.Messages.unshift({id:'MSG-'+Date.now(),title:v.title,detail:v.detail,status:'Sent',notes:[{at:new Date().toLocaleString(),text:'Message prepared in preview; nothing was transmitted.'}],at:'Just now'});current='Messages';selected='';save();render();notice('Example message saved locally. No message was sent.')})}
-function sectionAction(){if(current==='My Recruiter'&&mode==='employee'){recruiterComposer();return}if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
+function sectionAction(){if(current==='My Empowerment Specialist'&&mode==='employee'){recruiterComposer();return}if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
 function recruiterMessages(){
- let rec=data['My Recruiter'][0];
- if(!rec){rec={id:'RECR-1',title:'Assigned recruiter · Recruiter A',detail:'Your primary recruiting contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Recruiter']=[rec];save()}
+ let rec=data['My Empowerment Specialist'][0];
+ if(!rec){rec={id:'RECR-1',title:'Assigned empowerment specialist · Empowerment Specialist A',detail:'Your primary recruiting contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Empowerment Specialist']=[rec];save()}
  if(!Array.isArray(rec.messages))rec.messages=[
-  {from:'recruiter',text:'Welcome to Core Connect Empowerment. I am Recruiter A, your assigned recruiter. You can use this space for questions about your placement, availability, and next steps.',at:'Today · 9:00 AM'},
+  {from:'recruiter',text:'Welcome to Core Connect Empowerment. I am Empowerment Specialist A, your assigned empowerment specialist. You can use this space for questions about your placement, availability, and next steps.',at:'Today · 9:00 AM'},
   {from:'employee',text:'Thank you! Can you confirm the expected start time for the upcoming assignment?',at:'Today · 9:12 AM'},
   {from:'recruiter',text:'The sample assignment begins at 6:00 AM. I will share any confirmed updates in your schedule.',at:'Today · 9:18 AM'}
  ];
@@ -86,24 +86,24 @@ function recruiterMessages(){
 }
 function recruiterComposer(){
  const rec=recruiterMessages();
- makeModal('Message your assigned recruiter',[
-  {name:'message',label:'Your message to Recruiter A (fictional)',multiline:true,required:true}
+ makeModal('Message your assigned empowerment specialist',[
+  {name:'message',label:'Your message to Empowerment Specialist A (fictional)',multiline:true,required:true}
  ],v=>{rec.messages.push({from:'employee',text:v.message.slice(0,400),at:new Date().toLocaleString()});rec.status='Awaiting reply';save();render();notice('Demo message added to the conversation. No text was transmitted.')});
 }
 function renderRecruiterThread(){
  const rec=recruiterMessages();
  const shell=el('section','p-recruiter-shell');
  const banner=el('div','p-recruiter-contact');
- const avatar=el('div','p-recruiter-avatar','RA');
- const profile=el('div');profile.append(el('strong','','Recruiter A · Assigned recruiter'),el('small','','Core Connect Empowerment · Recruiting team · Demo identity'));
+ const avatar=el('div','p-recruiter-avatar','ES');
+ const profile=el('div');profile.append(el('strong','','Empowerment Specialist A · Assigned empowerment specialist'),el('small','','Core Connect Empowerment · Empowerment team · Demo identity'));
  const state=el('span','p-status',rec.status);
  banner.append(avatar,profile,state);shell.append(banner);
  const thread=el('div','p-recruiter-thread');
- thread.setAttribute('aria-label','Fictional message thread with assigned recruiter');
+ thread.setAttribute('aria-label','Fictional message thread with assigned empowerment specialist');
  for(const msg of rec.messages){
   const item=el('div','p-chat-row '+(msg.from==='employee'?'outgoing':'incoming'));
   const bubble=el('div','p-chat-bubble');
-  bubble.append(el('small','',msg.from==='employee'?'You · Demo worker':'Recruiter A · Demo recruiter'));
+  bubble.append(el('small','',msg.from==='employee'?'You · Demo worker':'Empowerment Specialist A · Demo specialist'));
   bubble.append(el('p','',msg.text));
   bubble.append(el('time','',msg.at));
   item.append(bubble);thread.append(item)
@@ -118,22 +118,22 @@ function renderRecruiterThread(){
   rec.messages.push({from:'employee',text:txt,at:new Date().toLocaleString()});
   rec.status='Awaiting reply';save();render();notice('Message shown in the demo conversation. No SMS was sent.')
  },'p-action primary'));
- actions.append(btn('Simulate recruiter response',()=>{
+ actions.append(btn('Simulate empowerment specialist response',()=>{
   rec.messages.push({from:'recruiter',text:'Thank you for reaching out. I have noted your question and will confirm the next steps for this demonstration assignment.',at:new Date().toLocaleString()});
-  rec.status='Active';save();render();notice('A fictional recruiter response was added.')
+  rec.status='Active';save();render();notice('A fictional empowerment specialist response was added.')
  }));
  actions.append(btn('Reset conversation',()=>{
   if(!confirm('Reset this fictional recruiter conversation?'))return;
   delete rec.messages;rec.status='Active';recruiterMessages();save();render()
  }));
  compose.append(actions);shell.append(compose);
- shell.append(el('div','p-alert','This is a demonstration conversation, not live SMS or a real recruiter inbox. Messages remain in this browser; no text is sent, no recruiter is notified, and no personal information should be entered.'));
+ shell.append(el('div','p-alert','This is a demonstration conversation, not live SMS or a real empowerment specialist inbox. Messages remain in this browser; no text is sent, no empowerment specialist is notified, and no personal information should be entered.'));
  host.append(shell);
 }
 function renderCalendar(parent){const block=el('section','p-calendar');const nav=el('div','p-calbar'),date=new Date(2026,11+monthOffset,1);nav.append(btn('←',()=>{monthOffset--;render()}),el('strong','',date.toLocaleString('en-US',{month:'long',year:'numeric'})),btn('→',()=>{monthOffset++;render()}));block.append(nav);const g=el('div','p-caldays');['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>g.append(el('div','p-week',d)));for(let i=0;i<date.getDay();i++)g.append(el('div','p-blank'));const days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();for(let d=1;d<=days;d++){const day=el('button',chosenDay===d?'p-picked':'');day.type='button';day.append(el('strong','',String(d)));let weekday=new Date(date.getFullYear(),date.getMonth(),d).getDay();day.append(el('small','',weekday===0?'No scheduled shift':mode==='employer'?weekday===6?'Weekend coverage':'Site A · Day':weekday===6?'Off':'6 AM–2:30 PM'));day.onclick=()=>{chosenDay=d;selected='';render();notice('Selected '+date.toLocaleString('en-US',{month:'short'})+' '+d+' (fictional shift preview).')};g.append(day)}block.append(g);parent.append(block)}
 function render(){host.replaceChildren();const head=el('div','p-head');const a=el('div');a.append(el('span','eyebrow','CORE CONNECT EMPOWERMENT · '+(mode==='employee'?'EMPLOYEE':'EMPLOYER')+' EXPERIENCE'),el('h2','',mode==='employee'?'Individual workspace':'Employer operations workspace'),el('p','p-muted','Select a section below. Every action shows a fictional example; changes are saved only in this browser.'));head.append(a,el('span','p-tag','Interactive preview · No login'));host.append(head);
 const tabs=el('nav','p-tabs');tabs.setAttribute('aria-label','Portal sections');for(const section of sections){let b=el('button','',section[1]);b.type='button';b.setAttribute('aria-selected',String(section[0]===current));b.onclick=()=>{current=section[0];selected='';query='';render()};tabs.append(b)}host.append(tabs);
-if(mode==='employee'&&current==='My Recruiter'){renderRecruiterThread();host.append(el('p','p-flash',''));host.querySelector('.p-flash').id='p-flash';return}
+if(mode==='employee'&&current==='My Empowerment Specialist'){renderRecruiterThread();host.append(el('p','p-flash',''));host.querySelector('.p-flash').id='p-flash';return}
 const intro=el('div','p-contenthead'),info=el('div');info.append(el('h3','',current),el('p','p-muted',sections.find(x=>x[0]===current)[2]));const actions=el('div','p-tools');actions.append(btn(current==='Messages'?'Compose message':mode==='employee'&&current==='My Hours'?'Request time correction':'+ Create example',sectionAction,'p-action primary'),btn('Reset examples',()=>{if(confirm('Reset this fictional section to its original records?')){data[current]=clone(base[current]);selected='';save();render()} }));intro.append(info,actions);host.append(intro);
 if(current==='Overview'||current==='My Overview'){let grid=el('div','p-summary');let metrics=mode==='employee'?[['3','Upcoming demo shifts'],['1','Open support question'],['2','Pay statements']]:[['3','Active JobOrders'],['5','Sample workers'],['2','Pending hour reviews']];for(const m of metrics){let box=el('div');box.append(el('strong','',m[0]),el('small','',m[1]));grid.append(box)}host.append(grid)}
 if(current==='My Schedule'||current==='Schedules')renderCalendar(host);
