@@ -79,3 +79,23 @@ body.cc-user-theme .calendar-head button,body.cc-user-theme .m-control{backgroun
 .cc-shade-choice{height:28px;min-width:0;border-radius:7px;border:1px solid #ffffff55;cursor:pointer}
 .cc-shade-choice:hover{outline:2px solid var(--cc-user-accent);outline-offset:1px}
 @media(max-width:440px){.cc-hex-input{width:85px}.cc-color-swatch{width:42px}.cc-color-slider{grid-template-columns:63px 1fr}}
+
+/* Theme-controlled card color including Master Architect KPI tiles */
+body.cc-user-theme .m-statcard,
+body.cc-user-theme .m-track,
+body.cc-user-theme .m-preview,
+body.cc-user-theme .m-rows button,
+body.cc-user-theme .m-pane > section,
+body.cc-user-theme .p-box,
+body.cc-user-theme .card:not(.highlight):not(.spotlight){
+  background:var(--cc-user-card)!important;
+  border-color:var(--cc-user-border)!important;
+  color:var(--cc-user-text)!important;
+}
+body.cc-user-theme .m-statcard small,
+body.cc-user-theme .m-track p,
+body.cc-user-theme .m-preview p,
+body.cc-user-theme .m-rows .m-row-meta{
+  color:var(--cc-user-muted)!important;
+}
+body.cc-user-theme .m-statcard strong{color:var(--cc-user-accent)!important}
