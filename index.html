@@ -570,4 +570,4 @@ trigger.addEventListener("click",e=>{e.stopPropagation();toggle()});
 menu.addEventListener("click",e=>{const btn=e.target.closest("[data-studio-choice]");if(!btn)return;setStudio(btn.dataset.studioChoice);toggle(false)});
 document.addEventListener("click",e=>{if(!e.target.closest("#ccPalette"))toggle(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
-})();</script></body></html>
+})();</script><script src="appearance.js" defer></script></body></html>
