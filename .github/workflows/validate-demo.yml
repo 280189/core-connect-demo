@@ -1,0 +1,27 @@
+name: Validate Core Connect demos
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout demo site
+        uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: |
+          node --check individual-app.js
+          node --check master-architect.js
+          node --check portal-workspace.js
+      - name: Verify linked demo entry points
+        run: |
+          test -s employee/index.html
+          test -s master/index.html
+          test -s employer/index.html
+          test -s individual-app.css
+          test -s master-architect.css
+          grep -q 'id="individualApp"' employee/index.html
+          grep -q 'id="masterApp"' master/index.html
