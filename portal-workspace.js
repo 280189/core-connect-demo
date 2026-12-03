@@ -11,7 +11,7 @@ const sections=mode==='employee'?[
  ['Reliable Rides','Reliable Rides','Request transportation linked to an assignment or shift'],
  ['Personal Development','Personal development','Set goals and review developmental progress'],
  ['Employee Assistance','Employee assistance','Explore confidential support and resource navigation'],
- ['My Empowerment Specialist','My empowerment specialist','Message your assigned empowerment specialist'],
+ ['My Specialist','My specialist','Message your specialist'],
  ['Messages','Support messages','See support conversations'],
  ['Documents','Documents','View sample acknowledgments'],
  ['My Pay','My pay','Review fictional pay statements']
@@ -50,7 +50,7 @@ const config={
  'Reliable Rides':[['Morning ride · Site A','Dec 7 · Pickup 5:15 AM · Shift starts 6:00 AM','Requested'],['Return ride · Site A','Dec 7 · Pickup 2:45 PM · Shift ends 2:30 PM','Review'],['Transit plan · Week 2','Site A · Early day schedule','Draft']],
  'Personal Development':[['Goal · Reliable attendance','Build a dependable work routine · Weekly review','In progress'],['Goal · Leadership development','Explore shift lead readiness and training','Planning'],['Goal · Skills & education','Identify a relevant learning pathway','In progress']],
  'Employee Assistance':[['Resource inquiry · Transportation','Explore local commute support options','Open'],['Support check-in · Work-life needs','Confidential discussion request · Demo only','Requested'],['Resource navigation · Education','Explore training and learning resources','Planning']],
- 'My Empowerment Specialist':[['Assigned empowerment specialist · Empowerment Specialist A','Your assigned empowerment support contact · Example thread','Active']],
+ 'My Specialist':[['Assigned specialist · Specialist A','Your assigned empowerment support contact · Example thread','Active']],
  'Messages':[['Payroll question','Support specialist · Example thread','Open'],['Schedule change','Scheduling team · Example thread','Unread']],
  'Documents':[['Employee handbook','Acknowledgment needed','Needs review'],['Safety orientation','Completion acknowledged','Complete'],['Resume · Demo worker','Employment document','Current']],
  'My Pay':[['Pay statement · Nov 27','Gross $750.00 · Sample only','Available'],['Pay statement · Nov 20','Gross $727.50 · Sample only','Available'],['Earned pay request · Example','Eligibility not calculated','Preview only']]
@@ -64,7 +64,7 @@ const presets=mode==='employee'?{
  'My Schedule':['Published','Request change','Change requested','Confirmed'],
  'Documents':['Needs review','Acknowledged','Complete'],
  'Opportunities':['Available','Saved','Applied','Interview','Offer'],
- 'My Empowerment Specialist':['Active','Awaiting reply','Follow-up needed'],
+ 'My Specialist':['Active','Awaiting reply','Follow-up needed'],
  'Messages':['Open','Sent','Resolved']
 }:{
  'Hours Review':['Pending','Needs correction','Approved','Rejected'],
@@ -83,7 +83,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const base={};
 Object.entries(config[mode]).forEach(([key,rows])=>base[key]=rows.map((a,i)=>({id:key.replace(/\W/g,'').slice(0,4)+'-'+(i+1),title:a[0],detail:a[1],status:a[2],notes:[],at:'Demonstration record'})));
 let data=clone(base);
-try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){if(mode==='employee'&&Array.isArray(stored['My Recruiter'])&&!stored['My Empowerment Specialist']){stored['My Empowerment Specialist']=stored['My Recruiter'].map(r=>({...r,title:String(r.title||'').replace(/Recruiter A/g,'Empowerment Specialist A').replace(/Assigned recruiter/gi,'Assigned empowerment specialist'),detail:String(r.detail||'').replace(/recruiting contact/gi,'empowerment support contact')}));}for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
+try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){if(mode==='employee'&&Array.isArray(stored['My Empowerment Specialist'])&&!stored['My Specialist'])stored['My Specialist']=stored['My Empowerment Specialist'].map(r=>({...r,title:String(r.title||'').replace(/Empowerment Specialist A/g,'Specialist A').replace(/empowerment specialist/gi,'specialist')}));if(mode==='employee'&&Array.isArray(stored['My Recruiter'])&&!stored['My Specialist']){stored['My Specialist']=stored['My Recruiter'].map(r=>({...r,title:String(r.title||'').replace(/Recruiter A/g,'Specialist A').replace(/Assigned recruiter/gi,'Assigned specialist'),detail:String(r.detail||'').replace(/recruiting contact/gi,'empowerment support contact')}));}for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
 const save=()=>{try{localStorage.setItem(safeKey,JSON.stringify(data))}catch{}};
 let current=sections[0][0],selected='',query='',monthOffset=0,chosenDay=0;
 function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
@@ -106,12 +106,12 @@ function sectionAction(){if(mode==='employer')return employerNewAction();if(mode
  {name:'title',label:'Support topic',options:['Transportation','Financial education','Education and training','Childcare resources','Well-being and EAP referral','Other community resources']},
  {name:'detail',label:'General request (fictional only)',placeholder:'Example: I would like to learn about available transportation resources',required:true}
  ],v=>{data[current].unshift({id:'SUP-'+Date.now(),title:v.title,detail:v.detail,status:'Requested',notes:[],at:'Just now'});save();render();notice('Demo support request recorded locally; no staff were notified.')});return}
- if(current==='My Empowerment Specialist'&&mode==='employee'){recruiterComposer();return}if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
+ if(current==='My Specialist'&&mode==='employee'){recruiterComposer();return}if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
 function recruiterMessages(){
- let rec=data['My Empowerment Specialist'][0];
- if(!rec){rec={id:'RECR-1',title:'Assigned empowerment specialist · Empowerment Specialist A',detail:'Your assigned empowerment support contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Empowerment Specialist']=[rec];save()}
+ let rec=data['My Specialist'][0];
+ if(!rec){rec={id:'RECR-1',title:'Assigned specialist · Specialist A',detail:'Your assigned empowerment support contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Specialist']=[rec];save()}
  if(!Array.isArray(rec.messages))rec.messages=[
-  {from:'recruiter',text:'Welcome to Core Connect Empowerment. I am Empowerment Specialist A, your assigned empowerment specialist. You can use this space for questions about your placement, availability, and next steps.',at:'Today · 9:00 AM'},
+  {from:'recruiter',text:'Welcome to Core Connect Empowerment. I am Specialist A, your assigned specialist. You can use this space for questions about your placement, availability, and next steps.',at:'Today · 9:00 AM'},
   {from:'employee',text:'Thank you! Can you confirm the expected start time for the upcoming assignment?',at:'Today · 9:12 AM'},
   {from:'recruiter',text:'The sample assignment begins at 6:00 AM. I will share any confirmed updates in your schedule.',at:'Today · 9:18 AM'}
  ];
@@ -119,8 +119,8 @@ function recruiterMessages(){
 }
 function recruiterComposer(){
  const rec=recruiterMessages();
- makeModal('Message your assigned empowerment specialist',[
-  {name:'message',label:'Your message to Empowerment Specialist A (fictional)',multiline:true,required:true}
+ makeModal('Message your specialist',[
+  {name:'message',label:'Your message to Specialist A (fictional)',multiline:true,required:true}
  ],v=>{rec.messages.push({from:'employee',text:v.message.slice(0,400),at:new Date().toLocaleString()});rec.status='Awaiting reply';save();render();notice('Demo message added to the conversation. No text was transmitted.')});
 }
 function renderRecruiterThread(){
@@ -128,15 +128,15 @@ function renderRecruiterThread(){
  const shell=el('section','p-recruiter-shell');
  const banner=el('div','p-recruiter-contact');
  const avatar=el('div','p-recruiter-avatar','ES');
- const profile=el('div');profile.append(el('strong','','Empowerment Specialist A · Assigned empowerment specialist'),el('small','','Core Connect Empowerment · Empowerment team · Demo identity'));
+ const profile=el('div');profile.append(el('strong','','Specialist A · Assigned specialist'),el('small','','Core Connect Empowerment · Individual support team · Demo identity'));
  const state=el('span','p-status',rec.status);
  banner.append(avatar,profile,state);shell.append(banner);
  const thread=el('div','p-recruiter-thread');
- thread.setAttribute('aria-label','Fictional message thread with assigned empowerment specialist');
+ thread.setAttribute('aria-label','Fictional message thread with assigned specialist');
  for(const msg of rec.messages){
   const item=el('div','p-chat-row '+(msg.from==='employee'?'outgoing':'incoming'));
   const bubble=el('div','p-chat-bubble');
-  bubble.append(el('small','',msg.from==='employee'?'You · Demo worker':'Empowerment Specialist A · Demo specialist'));
+  bubble.append(el('small','',msg.from==='employee'?'You · Demo worker':'Specialist A · Demo specialist'));
   bubble.append(el('p','',msg.text));
   bubble.append(el('time','',msg.at));
   item.append(bubble);thread.append(item)
@@ -185,7 +185,7 @@ function employerNewAction(){
 function renderCalendar(parent){const block=el('section','p-calendar');const nav=el('div','p-calbar'),date=new Date(2026,11+monthOffset,1);nav.append(btn('←',()=>{monthOffset--;render()}),el('strong','',date.toLocaleString('en-US',{month:'long',year:'numeric'})),btn('→',()=>{monthOffset++;render()}));block.append(nav);const g=el('div','p-caldays');['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>g.append(el('div','p-week',d)));for(let i=0;i<date.getDay();i++)g.append(el('div','p-blank'));const days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();for(let d=1;d<=days;d++){const day=el('button',chosenDay===d?'p-picked':'');day.type='button';day.append(el('strong','',String(d)));let weekday=new Date(date.getFullYear(),date.getMonth(),d).getDay();day.append(el('small','',weekday===0?'No scheduled shift':mode==='employer'?weekday===6?'Weekend coverage':'Site A · Day':weekday===6?'Off':'6 AM–2:30 PM'));day.onclick=()=>{chosenDay=d;selected='';render();notice('Selected '+date.toLocaleString('en-US',{month:'short'})+' '+d+' (fictional shift preview).')};g.append(day)}block.append(g);parent.append(block)}
 function render(){host.replaceChildren();const head=el('div','p-head');const a=el('div');a.append(el('span','eyebrow','CORE CONNECT EMPOWERMENT · '+(mode==='employee'?'EMPLOYEE':'EMPLOYER')+' EXPERIENCE'),el('h2','',mode==='employee'?'Individual workspace':'Employer operations workspace'),el('p','p-muted','Select a section below. Every action shows a fictional example; changes are saved only in this browser.'));head.append(a,el('span','p-tag','Interactive preview · No login'));host.append(head);
 const tabs=el('nav','p-tabs');tabs.setAttribute('aria-label','Portal sections');for(const section of sections){let b=el('button','',section[1]);b.type='button';b.setAttribute('aria-selected',String(section[0]===current));b.onclick=()=>{current=section[0];selected='';query='';render()};tabs.append(b)}host.append(tabs);
-if(mode==='employee'&&current==='My Empowerment Specialist'){renderRecruiterThread();host.append(el('p','p-flash',''));host.querySelector('.p-flash').id='p-flash';return}
+if(mode==='employee'&&current==='My Specialist'){renderRecruiterThread();host.append(el('p','p-flash',''));host.querySelector('.p-flash').id='p-flash';return}
 if(mode==='employee'&&current==='Employee Assistance'){
  const n=el('div','p-alert','CONFIDENTIALITY BY DESIGN · In the production platform, personal support and EAP requests must be permission-restricted, consent-based, and separate from employer performance records. This public preview does not collect confidential information, deliver counseling, or contact an EAP provider.');host.append(n)
 }
