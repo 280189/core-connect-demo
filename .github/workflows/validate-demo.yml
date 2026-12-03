@@ -15,13 +15,16 @@ jobs:
         run: |
           node --check individual-app.js
           node --check master-architect.js
+          node --check employer-app.js
           node --check portal-workspace.js
       - name: Verify linked demo entry points
         run: |
           test -s employee/index.html
           test -s master/index.html
           test -s employer/index.html
+          test -s employer-app.js
           test -s individual-app.css
           test -s master-architect.css
           grep -q 'id="individualApp"' employee/index.html
           grep -q 'id="masterApp"' master/index.html
+          grep -q 'id="employerApp"' employer/index.html
