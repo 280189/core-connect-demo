@@ -1,0 +1,47 @@
+/* Core Connect Empowerment — visitor-controlled appearance */
+:root{--cc-user-bg:#14252e;--cc-user-surface:#233b46;--cc-user-accent:#d4ae8e;--cc-user-secondary:#83a9b6;--cc-user-text:#eef5f5;--cc-user-muted:#bbced2;--cc-user-border:#536d76}
+#cc-appearance-fab{position:fixed;right:20px;bottom:18px;z-index:11000;border:1px solid var(--cc-user-border);background:var(--cc-user-surface);color:var(--cc-user-text);display:flex;align-items:center;gap:9px;padding:12px 16px;border-radius:99px;box-shadow:0 12px 42px #0717206b;font:700 12px system-ui,sans-serif;cursor:pointer}
+#cc-appearance-fab:hover{filter:brightness(1.12)}
+#cc-appearance-panel{position:fixed;z-index:11001;right:20px;bottom:72px;width:min(410px,calc(100vw - 28px));max-height:calc(100vh - 94px);overflow:auto;padding:21px;border-radius:21px;color:var(--cc-user-text);background:var(--cc-user-surface);border:1px solid var(--cc-user-border);box-shadow:0 18px 65px #07141dc9;font:12px/1.5 system-ui,sans-serif}
+#cc-appearance-panel[hidden],#cc-appearance-fab[hidden]{display:none!important}
+#cc-appearance-panel *{box-sizing:border-box}
+#cc-appearance-panel h2{font:500 24px/1.2 Constantia,Georgia,serif;color:var(--cc-user-text);margin:0 0 8px}
+#cc-appearance-panel p{color:var(--cc-user-muted);margin:7px 0 16px}
+.cc-theme-top{display:flex;align-items:start;justify-content:space-between;gap:14px}
+.cc-theme-close{background:transparent;color:var(--cc-user-text);border:1px solid var(--cc-user-border);border-radius:8px;font-size:18px;line-height:1;padding:5px 9px;cursor:pointer}
+.cc-theme-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0 17px}
+.cc-theme-presets button{border:1px solid var(--cc-user-border);border-radius:12px;color:var(--cc-user-text);background:transparent;padding:8px 5px;display:grid;gap:5px;justify-items:center;cursor:pointer;font:600 10px system-ui}
+.cc-theme-presets button[aria-pressed=true]{outline:2px solid var(--cc-user-accent);outline-offset:1px}
+.cc-theme-swatches{display:flex;overflow:hidden;border-radius:7px;width:90%;height:21px}.cc-theme-swatches span{flex:1}
+.cc-theme-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--cc-user-border)}
+.cc-theme-row label{color:var(--cc-user-text);font-weight:600}
+.cc-theme-row small{display:block;color:var(--cc-user-muted);font-size:10px}
+.cc-theme-row input[type=color]{width:63px;height:37px;padding:3px;border-radius:9px;border:1px solid var(--cc-user-border);background:var(--cc-user-surface);cursor:pointer}
+.cc-theme-row input[type=range]{width:158px;accent-color:var(--cc-user-accent);cursor:pointer}
+.cc-theme-row select{background:var(--cc-user-surface);color:var(--cc-user-text);border:1px solid var(--cc-user-border);padding:8px;border-radius:8px}
+.cc-theme-actions{display:flex;gap:9px;margin-top:14px}
+.cc-theme-actions button{flex:1;background:var(--cc-user-accent);color:#162a32;font-weight:750;border:0;border-radius:10px;padding:10px;cursor:pointer}
+.cc-theme-actions button:last-child{color:var(--cc-user-text);border:1px solid var(--cc-user-border);background:transparent}
+.cc-theme-preview{background:var(--cc-user-bg);border:1px solid var(--cc-user-border);border-radius:13px;padding:12px;margin:14px 0;display:flex;gap:10px;align-items:center}
+.cc-theme-preview span{height:38px;flex:1;border-radius:9px;background:linear-gradient(115deg,var(--cc-user-secondary),var(--cc-user-accent))}
+.cc-theme-preview strong{color:var(--cc-user-text);font-size:11px}
+.cc-theme-preview small{display:block;color:var(--cc-user-muted);font-size:10px}
+#cc-appearance-fab:focus-visible,#cc-appearance-panel button:focus-visible,#cc-appearance-panel input:focus-visible,#cc-appearance-panel select:focus-visible{outline:3px solid var(--cc-user-accent);outline-offset:3px}
+/* This layer applies to the main Atelier plus Individual, Employer, and Architect modules. */
+body.cc-user-theme{background:var(--cc-user-bg)!important;color:var(--cc-user-text)}
+body.cc-user-theme .sidebar{background:linear-gradient(145deg,var(--cc-user-sidebar),var(--cc-user-bg))!important;color:var(--cc-user-text)!important}
+body.cc-user-theme .topbar{background:var(--cc-user-topbar)!important;border-color:var(--cc-user-border)!important}
+body.cc-user-theme .hero,body.cc-user-theme .card.highlight,body.cc-user-theme .card.spotlight{background:linear-gradient(135deg,var(--cc-user-highlight),var(--cc-user-surface))!important;border-color:var(--cc-user-border)!important}
+body.cc-user-theme .card,body.cc-user-theme .item,body.cc-user-theme .m-track,body.cc-user-theme .p-box,body.cc-user-theme .p-calendar,body.cc-user-theme .portal-workspace{background:var(--cc-user-surface)!important;border-color:var(--cc-user-border)!important}
+body.cc-user-theme .card,body.cc-user-theme .item{color:var(--cc-user-text)}
+body.cc-user-theme .metric,body.cc-user-theme .m-stat,body.cc-user-theme .m-statcard strong,body.cc-user-theme .q-icon{color:var(--cc-user-accent)!important}
+body.cc-user-theme .button.primary,body.cc-user-theme .cta{background:var(--cc-user-accent)!important;color:var(--cc-user-accent-text)!important;border-color:var(--cc-user-accent)!important}
+body.cc-user-theme .button:not(.primary),body.cc-user-theme .tab,body.cc-user-theme .side-button.active,body.cc-user-theme .p-action,body.cc-user-theme .p-tabs button{background:var(--cc-user-highlight)!important;color:var(--cc-user-text)!important;border-color:var(--cc-user-border)!important}
+body.cc-user-theme .tag,body.cc-user-theme .pill,body.cc-user-theme .notice,body.cc-user-theme .day,body.cc-user-theme .input{border-color:var(--cc-user-border)!important}
+body.cc-user-theme .notice{background:var(--cc-user-highlight)!important;color:var(--cc-user-text)!important;border-left-color:var(--cc-user-accent)!important}
+body.cc-user-theme .day,body.cc-user-theme .input,body.cc-user-theme .m-preview{background:var(--cc-user-highlight)!important;color:var(--cc-user-text)!important}
+body.cc-user-theme .side-button,body.cc-user-theme .brand-name{color:var(--cc-user-text)!important}
+body.cc-user-theme .muted,body.cc-user-theme .lead,body.cc-user-theme .card p,body.cc-user-theme .item p{color:var(--cc-user-muted)!important}
+body.cc-user-theme .progress>span,body.cc-user-theme .m-bar span{background:linear-gradient(90deg,var(--cc-user-secondary),var(--cc-user-accent))!important}
+body.cc-user-theme .brand-symbol,body.cc-user-theme .hero-art{background:linear-gradient(135deg,var(--cc-user-secondary),var(--cc-user-accent))!important;color:var(--cc-user-accent-text)!important}
+@media(max-width:640px){#cc-appearance-fab{right:12px;bottom:12px;padding:10px 12px}#cc-appearance-panel{right:10px;bottom:61px;padding:15px}}
