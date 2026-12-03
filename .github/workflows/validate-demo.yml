@@ -19,6 +19,7 @@ jobs:
           node --check recruiter-app.js
           node --check appearance.js
           node --check portal-workspace.js
+          node scripts/validate-html.mjs
       - name: Verify linked demo entry points
         run: |
           test -s employee/index.html
