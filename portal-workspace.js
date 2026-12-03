@@ -62,7 +62,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const base={};
 Object.entries(config[mode]).forEach(([key,rows])=>base[key]=rows.map((a,i)=>({id:key.replace(/\W/g,'').slice(0,4)+'-'+(i+1),title:a[0],detail:a[1],status:a[2],notes:[],at:'Demonstration record'})));
 let data=clone(base);
-try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){if(mode==='employee'&&Array.isArray(stored['My Recruiter'])&&!stored['My Empowerment Specialist'])stored['My Empowerment Specialist']=stored['My Recruiter'];for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
+try{const stored=JSON.parse(localStorage.getItem(safeKey)||'null');if(stored&&typeof stored==='object'){if(mode==='employee'&&Array.isArray(stored['My Recruiter'])&&!stored['My Empowerment Specialist']){stored['My Empowerment Specialist']=stored['My Recruiter'].map(r=>({...r,title:String(r.title||'').replace(/Recruiter A/g,'Empowerment Specialist A').replace(/Assigned recruiter/gi,'Assigned empowerment specialist'),detail:String(r.detail||'').replace(/recruiting contact/gi,'empowerment support contact')}));}for(const section in base)if(Array.isArray(stored[section]))data[section]=stored[section].filter(v=>v&&typeof v.title==='string'&&typeof v.status==='string').slice(0,50)}}catch{}
 const save=()=>{try{localStorage.setItem(safeKey,JSON.stringify(data))}catch{}};
 let current=sections[0][0],selected='',query='',monthOffset=0,chosenDay=0;
 function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
@@ -76,7 +76,7 @@ function sendMessage(){makeModal('Compose a demo message',[{name:'title',label:'
 function sectionAction(){if(current==='My Empowerment Specialist'&&mode==='employee'){recruiterComposer();return}if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
 function recruiterMessages(){
  let rec=data['My Empowerment Specialist'][0];
- if(!rec){rec={id:'RECR-1',title:'Assigned empowerment specialist · Empowerment Specialist A',detail:'Your primary recruiting contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Empowerment Specialist']=[rec];save()}
+ if(!rec){rec={id:'RECR-1',title:'Assigned empowerment specialist · Empowerment Specialist A',detail:'Your assigned empowerment support contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Empowerment Specialist']=[rec];save()}
  if(!Array.isArray(rec.messages))rec.messages=[
   {from:'recruiter',text:'Welcome to Core Connect Empowerment. I am Empowerment Specialist A, your assigned empowerment specialist. You can use this space for questions about your placement, availability, and next steps.',at:'Today · 9:00 AM'},
   {from:'employee',text:'Thank you! Can you confirm the expected start time for the upcoming assignment?',at:'Today · 9:12 AM'},
