@@ -50,7 +50,7 @@ const config={
  'Reliable Rides':[['Morning ride · Site A','Dec 7 · Pickup 5:15 AM · Shift starts 6:00 AM','Requested'],['Return ride · Site A','Dec 7 · Pickup 2:45 PM · Shift ends 2:30 PM','Review'],['Transit plan · Week 2','Site A · Early day schedule','Draft']],
  'Personal Development':[['Goal · Reliable attendance','Build a dependable work routine · Weekly review','In progress'],['Goal · Leadership development','Explore shift lead readiness and training','Planning'],['Goal · Skills & education','Identify a relevant learning pathway','In progress']],
  'Employee Assistance':[['Resource inquiry · Transportation','Explore local commute support options','Open'],['Support check-in · Work-life needs','Confidential discussion request · Demo only','Requested'],['Resource navigation · Education','Explore training and learning resources','Planning']],
- 'My Specialist':[['Assigned specialist · Specialist A','Your assigned empowerment support contact · Example thread','Active']],
+ 'My Specialist':[['Assigned specialist · Specialist A','Your assigned support contact · Example thread','Active']],
  'Messages':[['Payroll question','Support specialist · Example thread','Open'],['Schedule change','Scheduling team · Example thread','Unread']],
  'Documents':[['Employee handbook','Acknowledgment needed','Needs review'],['Safety orientation','Completion acknowledged','Complete'],['Resume · Demo worker','Employment document','Current']],
  'My Pay':[['Pay statement · Nov 27','Gross $750.00 · Sample only','Available'],['Pay statement · Nov 20','Gross $727.50 · Sample only','Available'],['Earned pay request · Example','Eligibility not calculated','Preview only']]
@@ -109,7 +109,7 @@ function sectionAction(){if(mode==='employer')return employerNewAction();if(mode
  if(current==='My Specialist'&&mode==='employee'){recruiterComposer();return}if(current==='Messages'){sendMessage();return}if(mode==='employee'&&current==='My Hours'){makeModal('Request a time correction',[{name:'title',label:'Shift / date',placeholder:'Example: Dec 2 · Site A'},{name:'detail',label:'Correction explanation',multiline:true}],v=>{data[current].unshift({id:'COR-'+Date.now(),title:v.title,detail:v.detail,status:'Submitted',notes:[],at:'Just now'});save();render();notice('Correction request preview created locally.')});return}newRecord()}
 function recruiterMessages(){
  let rec=data['My Specialist'][0];
- if(!rec){rec={id:'RECR-1',title:'Assigned specialist · Specialist A',detail:'Your assigned empowerment support contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Specialist']=[rec];save()}
+ if(!rec){rec={id:'RECR-1',title:'Assigned specialist · Specialist A',detail:'Your assigned support contact · Example thread',status:'Active',notes:[],messages:[],at:'Demonstration record'};data['My Specialist']=[rec];save()}
  if(!Array.isArray(rec.messages))rec.messages=[
   {from:'recruiter',text:'Welcome to Core Connect Empowerment. I am Specialist A, your assigned specialist. You can use this space for questions about your placement, availability, and next steps.',at:'Today · 9:00 AM'},
   {from:'employee',text:'Thank you! Can you confirm the expected start time for the upcoming assignment?',at:'Today · 9:12 AM'},
@@ -151,16 +151,16 @@ function renderRecruiterThread(){
   rec.messages.push({from:'employee',text:txt,at:new Date().toLocaleString()});
   rec.status='Awaiting reply';save();render();notice('Message shown in the demo conversation. No SMS was sent.')
  },'p-action primary'));
- actions.append(btn('Simulate empowerment specialist response',()=>{
+ actions.append(btn('Simulate specialist response',()=>{
   rec.messages.push({from:'recruiter',text:'Thank you for reaching out. I have noted your question and will confirm the next steps for this demonstration assignment.',at:new Date().toLocaleString()});
-  rec.status='Active';save();render();notice('A fictional empowerment specialist response was added.')
+  rec.status='Active';save();render();notice('A fictional specialist response was added.')
  }));
  actions.append(btn('Reset conversation',()=>{
   if(!confirm('Reset this fictional recruiter conversation?'))return;
   delete rec.messages;rec.status='Active';recruiterMessages();save();render()
  }));
  compose.append(actions);shell.append(compose);
- shell.append(el('div','p-alert','This is a demonstration conversation, not live SMS or a real empowerment specialist inbox. Messages remain in this browser; no text is sent, no empowerment specialist is notified, and no personal information should be entered.'));
+ shell.append(el('div','p-alert','This is a demonstration conversation, not live SMS or a real specialist inbox. Messages remain in this browser; no text is sent, no specialist is notified, and no personal information should be entered.'));
  host.append(shell);
 }
 function employerNewAction(){
