@@ -16,6 +16,7 @@ jobs:
           node --check individual-app.js
           node --check master-architect.js
           node --check employer-app.js
+          node --check recruiter-app.js
           node --check appearance.js
           node --check portal-workspace.js
       - name: Verify linked demo entry points
@@ -24,6 +25,8 @@ jobs:
           test -s master/index.html
           test -s employer/index.html
           test -s employer-app.js
+          test -s recruiter-app.js
+          test -s recruiter-app.css
           test -s appearance.js
           test -s appearance.css
           test -s individual-app.css
@@ -31,6 +34,7 @@ jobs:
           grep -q 'id="individualApp"' employee/index.html
           grep -q 'id="masterApp"' master/index.html
           grep -q 'id="employerApp"' employer/index.html
+          grep -q 'id="recruiterApp"' recruiter/index.html
           grep -q 'appearance.js' employee/index.html
           grep -q 'appearance.js' employer/index.html
           grep -q 'appearance.js' master/index.html
