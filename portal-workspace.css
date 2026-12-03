@@ -11,3 +11,5 @@
 .p-recruiter-compose{padding:17px 20px;border-top:1px solid #4c6670}.p-recruiter-compose textarea{resize:vertical;min-height:75px;margin-bottom:11px}
 .p-recruiter-shell>.p-alert{margin:0 20px 20px}
 @media(max-width:600px){.p-recruiter-contact{padding:14px}.p-recruiter-thread{padding:13px}.p-chat-bubble{max-width:92%}.p-recruiter-compose{padding:14px}}
+
+.p-quickcard{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:88px;border:1px solid #57727b;background:linear-gradient(130deg,#314d59,#263d49);border-radius:12px;padding:15px;color:#eef3f3;cursor:pointer;text-align:left}.p-quickcard strong{font:600 14px Georgia,Constantia,serif}.p-quickcard small{font:11px system-ui;color:#b8cbd0;line-height:1.4}.p-quickcard:hover{border-color:#d0a486;transform:translateY(-2px)}.p-quickcard:focus-visible{outline:3px solid #d0a486;outline-offset:2px}
