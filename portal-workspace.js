@@ -22,7 +22,11 @@ const sections=mode==='employee'?[
  ['Hours Review','Hours review','Review and approve submitted hours'],
  ['Messages','Messages','Review employer communications'],
  ['Service Requests','Service requests','Submit workforce assistance requests'],
- ['Ride Approvals','Ride approvals','Decide shift-linked transport exceptions']
+ ['Ride Approvals','Ride approvals','Decide shift-linked transport exceptions'],
+ ['Invoices & Billing','Invoices & billing','Review time-linked invoices and payment status'],
+ ['Workforce Insights','Workforce insights','Review staffing coverage, retention and operational trends'],
+ ['Discovery & Improvement','Discovery & improvement','Track organizational findings and improvement requests'],
+ ['Documents','Documents','Review employer agreements, reports and shared files']
 ];
 const config={
  employer:{
@@ -32,7 +36,11 @@ const config={
  'Hours Review':[['Timesheet · Worker 001','Week ending Dec 6 · 39.5 hours','Pending'],['Timesheet · Worker 002','Week ending Dec 6 · 40.0 hours','Pending'],['Time exception · Worker 003','Missing check-out · Dec 2','Needs correction']],
  'Messages':[['Staffing update','Recruiter · Job order JO-1042','Unread'],['Coverage concern','Workforce coordinator · Site B','Open']],
  'Service Requests':[['Replacement request · Site B','Overnight coverage · Dec 5','New'],['Staffing consultation · Site A','Retention and schedule review','In review']],
- 'Ride Approvals':[['Ride · Worker 004 → Site A','Pickup 5:15 AM · verified shift','Pending'],['Ride · Worker 005 ← Site B','Pickup 11:15 PM · manual exception','Review']]
+ 'Ride Approvals':[['Ride · Worker 004 → Site A','Pickup 5:15 AM · verified shift','Pending'],['Ride · Worker 005 ← Site B','Pickup 11:15 PM · manual exception','Review']],
+ 'Invoices & Billing':[['INV-2026-1042 · Staffing services','$8,425.60 · Week ending Nov 29 · 318 approved hours','Ready for review'],['INV-2026-1043 · Workforce operations','$3,180.00 · Week ending Dec 6 · 120 approved hours','Draft'],['Billing adjustment · Site B','$175.00 · Example credit request','In review']],
+ 'Workforce Insights':[['Coverage · Site A','92% of sample shifts covered · 5 active assignments','Monitor'],['Retention · Site A','Fictional 30-day continuity: 83%','Review'],['Workforce risks · Site B','2 example gaps identified · follow-up requested','Action needed']],
+ 'Discovery & Improvement':[['DISC-01 · Shift coverage','Scheduling handoffs need clearer ownership','Diagnosis'],['DISC-02 · Attendance patterns','Review shift timing, transport and operational conditions','Discovery'],['IMP-03 · Process improvement','Proposed monthly schedule publication checkpoint','Proposed']],
+ 'Documents':[['Service agreement · Demo.pdf','Account document · Authorized employer view','Current'],['Weekly workforce summary · Demo.pdf','Staffing and coverage overview','Shared'],['Invoice attachment · Demo.pdf','Billing backup linked to approved hours','Review']]
  },
  employee:{
  'My Overview':[['Current assignment','Employer 001 · Site A · Production associate','Active'],['Upcoming shift','Dec 7 · 6:00 AM–2:30 PM','Published'],['Open request','Schedule clarification','Open']],
@@ -64,7 +72,11 @@ const presets=mode==='employee'?{
  'Schedules':['Draft','Published','Coverage gap','Acknowledged'],
  'Ride Approvals':['Pending','Review','Approved','Declined'],
  'Messages':['Unread','Open','Responded','Resolved'],
- 'Service Requests':['New','Submitted','Assigned','In review','Resolved']
+ 'Service Requests':['New','Submitted','Assigned','In review','Resolved'],
+ 'Invoices & Billing':['Draft','Ready for review','Disputed','Approved','Paid'],
+ 'Workforce Insights':['Monitor','Review','Action needed','Follow-up assigned','Resolved'],
+ 'Discovery & Improvement':['Discovery','Diagnosis','Proposed','Implementing','Measuring','Completed'],
+ 'Documents':['Draft','Shared','Review','Current','Archived']
 };
 const safeKey='cc-public-preview-'+mode+'-v1';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -82,7 +94,7 @@ function makeModal(title,fields,onSubmit){const back=el('div','p-modal-backdrop'
 const footer=el('div','p-tools');footer.style.justifyContent='flex-end';footer.append(btn('Cancel',()=>back.remove()),btn('Save demo record',()=>{if(!form.reportValidity())return;const values={};for(const [k,input] of Object.entries(controls))values[k]=input.value.trim();onSubmit(values);back.remove()},'p-action primary'));form.onsubmit=e=>{e.preventDefault();const saveButton=footer.lastChild;saveButton.click()};dialog.append(form,footer);back.append(dialog);back.addEventListener('click',e=>{if(e.target===back)back.remove()});document.body.append(back);const first=form.querySelector('input,select,textarea');if(first)first.focus()}
 function newRecord(){makeModal('Create '+current.toLowerCase()+' example',[{name:'title',label:'Title / reference',required:true},{name:'detail',label:'Relevant details',required:true},{name:'status',label:'Initial status',options:presets[current]||['New','Review','Complete']}],v=>{let r={id:'D-'+Date.now(),title:v.title,detail:v.detail,status:v.status,notes:[],at:new Date().toLocaleString()};data[current].unshift(r);selected=r.id;save();render();notice('New example created.')})}
 function sendMessage(){makeModal('Compose a demo message',[{name:'title',label:'Subject',required:true},{name:'detail',label:'Message',multiline:true,required:true}],v=>{data.Messages.unshift({id:'MSG-'+Date.now(),title:v.title,detail:v.detail,status:'Sent',notes:[{at:new Date().toLocaleString(),text:'Message prepared in preview; nothing was transmitted.'}],at:'Just now'});current='Messages';selected='';save();render();notice('Example message saved locally. No message was sent.')})}
-function sectionAction(){if(mode==='employee'&&current==='Reliable Rides'){makeModal('Request a Reliable Ride (demo)',[
+function sectionAction(){if(mode==='employer')return employerNewAction();if(mode==='employee'&&current==='Reliable Rides'){makeModal('Request a Reliable Ride (demo)',[
  {name:'title',label:'Trip purpose',options:['To work · Scheduled shift','From work · Scheduled shift','Approved appointment · Support']},
  {name:'detail',label:'Date, shift and pickup details',placeholder:'Example: Dec 7 · 5:15 AM · Site A',required:true}
  ],v=>{data[current].unshift({id:'RIDE-'+Date.now(),title:v.title,detail:v.detail,status:'Requested',notes:[{at:new Date().toLocaleString(),text:'Demo ride request entered; no dispatch or transportation booking.'}],at:'Just now'});save();render();notice('Ride request preview created. No driver has been dispatched.')});return}
@@ -90,7 +102,7 @@ function sectionAction(){if(mode==='employee'&&current==='Reliable Rides'){makeM
  {name:'title',label:'Area of development',options:['Career direction','Skills and education','Leadership growth','Personal routine and consistency','Other goal']},
  {name:'detail',label:'Goal and next step',placeholder:'Example: Explore a training course',required:true}
  ],v=>{data[current].unshift({id:'GOAL-'+Date.now(),title:v.title,detail:v.detail,status:'Planning',notes:[],at:'Just now'});save();render();notice('Fictional development goal saved for preview.')});return}
- if(mode==='employee'&&current==='Employee Assistance'){makeModal('Explore support resources (demo)',[
+ if(mode==='employer'&&current==='Invoices & Billing')host.append(el('div','p-alert','COREPAY BILLING PREVIEW · Invoices originate from approved timesheets and agreed commercial rates. This page shows fictional numbers only; no payment is accepted or initiated.'));if(mode==='employer'&&current==='Discovery & Improvement')host.append(el('div','p-alert','ORGANIZATIONAL INTELLIGENCE · Employer need → discovery → diagnosis → solution design → implementation → measurement and learning. This preview shows how requests, evidence, decisions and outcomes could be tracked.'));if(mode==='employer'&&current==='Workforce Insights')host.append(el('div','p-alert','INSIGHTS PREVIEW · Fictional operational metrics illustrate coverage, retention and trends. No sensitive individual EAP or personal development information is included in employer reporting.'));if(mode==='employee'&&current==='Employee Assistance'){makeModal('Explore support resources (demo)',[
  {name:'title',label:'Support topic',options:['Transportation','Financial education','Education and training','Childcare resources','Well-being and EAP referral','Other community resources']},
  {name:'detail',label:'General request (fictional only)',placeholder:'Example: I would like to learn about available transportation resources',required:true}
  ],v=>{data[current].unshift({id:'SUP-'+Date.now(),title:v.title,detail:v.detail,status:'Requested',notes:[],at:'Just now'});save();render();notice('Demo support request recorded locally; no staff were notified.')});return}
@@ -151,6 +163,25 @@ function renderRecruiterThread(){
  shell.append(el('div','p-alert','This is a demonstration conversation, not live SMS or a real empowerment specialist inbox. Messages remain in this browser; no text is sent, no empowerment specialist is notified, and no personal information should be entered.'));
  host.append(shell);
 }
+function employerNewAction(){
+ const cfg={
+  'My JobOrders':{heading:'Submit a staffing request',fields:[{name:'title',label:'Position or role'},{name:'site',label:'Site / location and shift'},{name:'openings',label:'Number of positions',options:['1 opening','2 openings','3 openings','4 openings','5+ openings']}],status:'Submitted'},
+  'Service Requests':{heading:'Request Core Connect support',fields:[{name:'title',label:'Service topic',options:['Coverage or replacement','Workforce consultation','Scheduling and operations','HR partnership','Other employer support']},{name:'site',label:'Site / department'},{name:'openings',label:'Describe the operational need',multiline:true}],status:'Submitted'},
+  'Discovery & Improvement':{heading:'Start a discovery request',fields:[{name:'title',label:'Operational challenge or opportunity'},{name:'site',label:'Site / business function'},{name:'openings',label:'Observation or desired outcome',multiline:true}],status:'Discovery'},
+  'Messages':{heading:'Compose employer message',fields:[{name:'title',label:'Subject'},{name:'site',label:'Assigned team / topic',options:['Core Connect account team','Scheduling coordinator','Empowerment and placement','Billing support']},{name:'openings',label:'Message',multiline:true}],status:'Sent'},
+  'Invoices & Billing':{heading:'Request a billing adjustment',fields:[{name:'title',label:'Invoice reference'},{name:'site',label:'Adjustment type',options:['Hours clarification','Billing calculation','Invoice document','Other']},{name:'openings',label:'Reason for review',multiline:true}],status:'Disputed'},
+  'Schedules':{heading:'Request a schedule change',fields:[{name:'title',label:'Shift or coverage need'},{name:'site',label:'Site and requested date / time'},{name:'openings',label:'Context',multiline:true}],status:'Draft'},
+  'Ride Approvals':{heading:'Review a ride exception',fields:[{name:'title',label:'Ride request reference'},{name:'site',label:'Related shift and site'},{name:'openings',label:'Decision context',multiline:true}],status:'Review'},
+  'Workforce Insights':{heading:'Request a workforce analysis',fields:[{name:'title',label:'Analysis subject',options:['Staffing coverage','Retention and continuity','Shift attendance','Hiring and placement pipeline']},{name:'site',label:'Site or business function'},{name:'openings',label:'Questions to examine',multiline:true}],status:'Review'},
+  'Documents':{heading:'Request a shared document',fields:[{name:'title',label:'Document type',options:['Agreement or policy','Staffing report','Invoice supporting record','Workforce summary']},{name:'site',label:'Account or site'},{name:'openings',label:'Additional information',multiline:true}],status:'Review'}
+ };
+ const x=cfg[current]||{heading:'Create employer request',fields:[{name:'title',label:'Request title'},{name:'site',label:'Related site'},{name:'openings',label:'Context',multiline:true}],status:'Review'};
+ makeModal(x.heading+' (fictional)',x.fields,v=>{
+ const title=v.title||'New request';const detail=[v.site,v.openings].filter(Boolean).join(' · ');
+ const rec={id:'EM-'+Date.now(),title,detail,status:x.status,notes:[{at:new Date().toLocaleString(),text:'Created in public demonstration; no staff notified.'}],at:'Just now'};
+ data[current].unshift(rec);selected=rec.id;save();render();notice('Example saved locally. No production record or notification was created.');
+ })
+}
 function renderCalendar(parent){const block=el('section','p-calendar');const nav=el('div','p-calbar'),date=new Date(2026,11+monthOffset,1);nav.append(btn('←',()=>{monthOffset--;render()}),el('strong','',date.toLocaleString('en-US',{month:'long',year:'numeric'})),btn('→',()=>{monthOffset++;render()}));block.append(nav);const g=el('div','p-caldays');['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>g.append(el('div','p-week',d)));for(let i=0;i<date.getDay();i++)g.append(el('div','p-blank'));const days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();for(let d=1;d<=days;d++){const day=el('button',chosenDay===d?'p-picked':'');day.type='button';day.append(el('strong','',String(d)));let weekday=new Date(date.getFullYear(),date.getMonth(),d).getDay();day.append(el('small','',weekday===0?'No scheduled shift':mode==='employer'?weekday===6?'Weekend coverage':'Site A · Day':weekday===6?'Off':'6 AM–2:30 PM'));day.onclick=()=>{chosenDay=d;selected='';render();notice('Selected '+date.toLocaleString('en-US',{month:'short'})+' '+d+' (fictional shift preview).')};g.append(day)}block.append(g);parent.append(block)}
 function render(){host.replaceChildren();const head=el('div','p-head');const a=el('div');a.append(el('span','eyebrow','CORE CONNECT EMPOWERMENT · '+(mode==='employee'?'EMPLOYEE':'EMPLOYER')+' EXPERIENCE'),el('h2','',mode==='employee'?'Individual workspace':'Employer operations workspace'),el('p','p-muted','Select a section below. Every action shows a fictional example; changes are saved only in this browser.'));head.append(a,el('span','p-tag','Interactive preview · No login'));host.append(head);
 const tabs=el('nav','p-tabs');tabs.setAttribute('aria-label','Portal sections');for(const section of sections){let b=el('button','',section[1]);b.type='button';b.setAttribute('aria-selected',String(section[0]===current));b.onclick=()=>{current=section[0];selected='';query='';render()};tabs.append(b)}host.append(tabs);
@@ -164,7 +195,13 @@ if(mode==='employee'&&current==='Reliable Rides'){
 if(mode==='employee'&&current==='Personal Development'){
  const n=el('div','p-alert','PERSONAL DEVELOPMENT · An individual can explore goals, learning, career direction, and follow-through. Goal details should be visible only to the individual and explicitly authorized support staff in production.');host.append(n)
 }
-const intro=el('div','p-contenthead'),info=el('div');info.append(el('h3','',current),el('p','p-muted',sections.find(x=>x[0]===current)[2]));const actions=el('div','p-tools');actions.append(btn(current==='Messages'?'Compose message':mode==='employee'&&current==='Reliable Rides'?'Request a ride':mode==='employee'&&current==='Personal Development'?'Add development goal':mode==='employee'&&current==='Employee Assistance'?'Explore support':mode==='employee'&&current==='My Hours'?'Request time correction':'+ Create example',sectionAction,'p-action primary'),btn('Reset examples',()=>{if(confirm('Reset this fictional section to its original records?')){data[current]=clone(base[current]);selected='';save();render()} }));intro.append(info,actions);host.append(intro);
+if(mode==='employer'&&current==='Overview'){
+ const jump=el('div','p-summary');
+ for(const [label,section,desc] of [['Staffing requests','My JobOrders','New roles and candidate needs'],['Schedule coverage','Schedules','Site-based shift planning'],['Approved hours','Hours Review','Review before CorePay'],['Billing','Invoices & Billing','Invoice and payment states'],['Organizational insight','Discovery & Improvement','Understand the root cause'],['Transportation approvals','Ride Approvals','Shift-linked ride exceptions']]){
+ const link=el('button','p-quickcard');link.type='button';link.append(el('strong','',label),el('small','',desc));link.onclick=()=>{current=section;selected='';render()};jump.append(link)
+ }host.append(jump);
+}
+const intro=el('div','p-contenthead'),info=el('div');info.append(el('h3','',current),el('p','p-muted',sections.find(x=>x[0]===current)[2]));const actions=el('div','p-tools');actions.append(btn(current==='Messages'?'Compose message':mode==='employer'&&current==='My JobOrders'?'Submit job order':mode==='employer'&&current==='Service Requests'?'Request service':mode==='employer'&&current==='Invoices & Billing'?'Request billing review':mode==='employer'&&current==='Discovery & Improvement'?'Start discovery':mode==='employer'&&current==='Workforce Insights'?'Request analysis':mode==='employee'&&current==='Reliable Rides'?'Request a ride':mode==='employee'&&current==='Personal Development'?'Add development goal':mode==='employee'&&current==='Employee Assistance'?'Explore support':mode==='employee'&&current==='My Hours'?'Request time correction':'+ Create example',sectionAction,'p-action primary'),btn('Reset examples',()=>{if(confirm('Reset this fictional section to its original records?')){data[current]=clone(base[current]);selected='';save();render()} }));intro.append(info,actions);host.append(intro);
 if(current==='Overview'||current==='My Overview'){let grid=el('div','p-summary');let metrics=mode==='employee'?[['3','Upcoming demo shifts'],['1','Open support question'],['2','Pay statements']]:[['3','Active JobOrders'],['5','Sample workers'],['2','Pending hour reviews']];for(const m of metrics){let box=el('div');box.append(el('strong','',m[0]),el('small','',m[1]));grid.append(box)}host.append(grid)}
 if(current==='My Schedule'||current==='Schedules')renderCalendar(host);
 const layout=el('div','p-layout'),left=el('div','p-box'),right=el('div','p-box p-detail');left.append(el('h4','',current+' · example records'));const search=el('input','p-search');search.type='search';search.placeholder='Find fictional records...';search.value=query;search.setAttribute('aria-label','Search example records');left.append(search);const rows=el('div');left.append(rows);
@@ -172,6 +209,11 @@ function renderRows(){rows.replaceChildren();const list=data[current].filter(r=>
 search.oninput=()=>{query=search.value;renderRows()};renderRows();const record=data[current].find(r=>r.id===selected)||data[current][0];if(record){right.append(el('h4','',record.title),el('p','p-muted',record.detail));const dl=el('dl');[['Stage',record.status],['Source','Core Connect demo'],['Recorded',record.at]].forEach(([label,value])=>{dl.append(el('dt','',label),el('dd','',value))});right.append(dl);
 const options=presets[current]||['New','In review','Completed'];let statuses=el('div','p-tools');for(const status of options)statuses.append(btn(status,()=>detailAction(record,'Status',status),status===record.status?'p-action primary':'p-action'));right.append(el('p','p-muted','Choose an example status to see the record update:'),statuses);
 if(current==='Hours Review'){right.append(el('p','p-muted','An employer approval is recorded only in this fictional preview. No time is sent to payroll.'),btn('Approve example hours',()=>detailAction(record,'Hours reviewed','Approved'),'p-action primary'),btn('Request correction',()=>detailAction(record,'Correction requested','Needs correction')))}
+if(mode==='employer'&&current==='Ride Approvals'){right.append(el('p','p-muted','Employer decisions apply only when the ride has been confirmed as eligible for employer approval. An approval does not dispatch a driver.'),btn('Approve ride exception',()=>detailAction(record,'Ride approval preview','Approved'),'p-action primary'),btn('Decline ride exception',()=>detailAction(record,'Ride declined','Declined')))}
+if(mode==='employer'&&current==='Invoices & Billing')right.append(el('p','p-muted','Invoice approval is demonstrated only. No actual payment, collection, or accounting entry occurs.'),btn('Approve demo invoice',()=>detailAction(record,'Invoice review','Approved'),'p-action primary'),btn('Dispute calculation',()=>detailAction(record,'Billing discrepancy','Disputed')));
+if(mode==='employer'&&current==='My JobOrders')right.append(el('p','p-muted','Review positions, shift requirements and hiring progress. The ATS-Empower recruitment process is simulated here.'));
+if(mode==='employer'&&current==='Documents')right.append(el('p','p-muted','Document names are illustrative; there are no real files, e-signatures or downloads in this public preview.'));
+if(mode==='employer'&&current==='Workforce Insights')right.append(el('p','p-muted','These are fictional aggregate metrics and example organizational observations, never sensitive employee assistance data.'));
 if(current==='Reliable Rides')right.append(el('p','p-muted','Demo lifecycle: request → eligibility and shift check → approval if needed → scheduling → ride completion. No dispatch or charges are performed.'));
 if(current==='Personal Development')right.append(el('p','p-muted','Use the stage buttons and activity notes to test how an individual and an authorized specialist might review next steps.'));
 if(current==='Employee Assistance')right.append(el('p','p-muted','A request for support is not an employment performance record. Access and consent controls are required before any production use.'));
