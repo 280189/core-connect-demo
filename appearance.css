@@ -45,3 +45,17 @@ body.cc-user-theme .muted,body.cc-user-theme .lead,body.cc-user-theme .card p,bo
 body.cc-user-theme .progress>span,body.cc-user-theme .m-bar span{background:linear-gradient(90deg,var(--cc-user-secondary),var(--cc-user-accent))!important}
 body.cc-user-theme .brand-symbol,body.cc-user-theme .hero-art{background:linear-gradient(135deg,var(--cc-user-secondary),var(--cc-user-accent))!important;color:var(--cc-user-accent-text)!important}
 @media(max-width:640px){#cc-appearance-fab{right:12px;bottom:12px;padding:10px 12px}#cc-appearance-panel{right:10px;bottom:61px;padding:15px}}
+
+/* Shared Atelier workbench and recruiter landing-page coverage */
+body.cc-user-theme .section,body.cc-user-theme .module-card,body.cc-user-theme .stat-card,body.cc-user-theme .workbench-card,body.cc-user-theme .tile,body.cc-user-theme .p-recruiter-shell{background:var(--cc-user-surface)!important;border-color:var(--cc-user-border)!important;color:var(--cc-user-text)!important}
+body.cc-user-theme .tile:hover{border-color:var(--cc-user-accent)!important}
+body.cc-user-theme .back,body.cc-user-theme .p-tag,body.cc-user-theme .tag{border-color:var(--cc-user-border)!important}
+body.cc-user-theme .tile small,body.cc-user-theme .tile span,body.cc-user-theme .brand small,body.cc-user-theme footer{color:var(--cc-user-muted)!important}
+body.cc-user-theme .tile strong,body.cc-user-theme .brand strong,body.cc-user-theme h1,body.cc-user-theme h2,body.cc-user-theme h3{color:var(--cc-user-text)}
+body.cc-user-theme .eyebrow,body.cc-user-theme .kicker{color:var(--cc-user-accent)!important}
+body.cc-user-theme .hero h1 em{color:var(--cc-user-accent)!important}
+body.cc-user-theme .p-recruiter-contact,body.cc-user-theme .p-recruiter-thread,body.cc-user-theme .p-recruiter-compose{background:var(--cc-user-highlight)!important}
+body.cc-user-theme .p-chat-bubble{background:var(--cc-user-surface)!important;border-color:var(--cc-user-border)!important}
+body.cc-user-theme .p-chat-row.outgoing .p-chat-bubble{background:var(--cc-user-highlight)!important}
+body.cc-user-theme .cta{color:var(--cc-user-accent-text)!important}
+body.cc-user-theme .calendar-head button,body.cc-user-theme .m-control{background:var(--cc-user-highlight)!important;color:var(--cc-user-text)!important;border-color:var(--cc-user-border)!important}
