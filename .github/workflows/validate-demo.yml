@@ -19,6 +19,8 @@ jobs:
           node --check recruiter-app.js
           node --check investor-app.js
           node --check operating-evidence.js
+          node --check linked-workflows.js
+          node scripts/test-linked-workflows.mjs
           node scripts/test-operating-evidence.mjs
           node --check appearance.js
           node --check portal-workspace.js
@@ -35,6 +37,8 @@ jobs:
           test -s investor-app.js
           test -s investor-app.css
           test -s operating-evidence.js
+          test -s linked-workflows.js
+          test -s linked-workflows.css
           test -s appearance.js
           test -s appearance.css
           test -s individual-app.css
@@ -53,3 +57,6 @@ jobs:
           grep -q 'operating-evidence.js' investor/index.html
           grep -q 'operating-evidence.js' employer/index.html
           grep -q 'operating-evidence.js' employee/index.html
+          grep -q 'linked-workflows.js' employee/index.html
+          grep -q 'linked-workflows.js' employer/index.html
+          grep -q 'linked-workflows.js' recruiter/index.html
