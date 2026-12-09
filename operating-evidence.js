@@ -73,7 +73,7 @@ function updateCapital(value){
  const data=get();data.investment.committed=n;data.activity.unshift({at:new Date().toISOString(),source:"investor-demo",month:nowMonth(),label:"Committed capital updated (fictional)"});data.activity=data.activity.slice(0,80);save(data);
 }
 function snapshot(source,statistics,label){
- if(!["employer","individual"].includes(source))return;
+ if(!["employer","individual","recruiter"].includes(source))return;
  const data=get(),counts={};
  // only share aggregated numerical counts, not individual/support/financial details.
  for(const [key,val] of Object.entries(statistics||{}))if(/^[a-zA-Z][a-zA-Z0-9]{0,25}$/.test(key)&&Number.isFinite(val)&&val>=0)counts[key]=Math.floor(val);
