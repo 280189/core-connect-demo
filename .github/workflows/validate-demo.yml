@@ -17,6 +17,9 @@ jobs:
           node --check master-architect.js
           node --check employer-app.js
           node --check recruiter-app.js
+          node --check investor-app.js
+          node --check operating-evidence.js
+          node scripts/test-operating-evidence.mjs
           node --check appearance.js
           node --check portal-workspace.js
           node scripts/validate-html.mjs
@@ -28,6 +31,10 @@ jobs:
           test -s employer-app.js
           test -s recruiter-app.js
           test -s recruiter-app.css
+          test -s investor/index.html
+          test -s investor-app.js
+          test -s investor-app.css
+          test -s operating-evidence.js
           test -s appearance.js
           test -s appearance.css
           test -s individual-app.css
@@ -41,3 +48,8 @@ jobs:
           grep -q 'appearance.js' master/index.html
           grep -q 'appearance.js' index.html
           grep -q 'appearance.js' recruiter/index.html
+          grep -q 'id="investorApp"' investor/index.html
+          grep -q 'investor-app.js' investor/index.html
+          grep -q 'operating-evidence.js' investor/index.html
+          grep -q 'operating-evidence.js' employer/index.html
+          grep -q 'operating-evidence.js' employee/index.html
