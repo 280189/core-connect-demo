@@ -5,7 +5,7 @@ const source=readFileSync("linked-workflows.js","utf8");
 const saved=new Map(),listeners={};
 const data={months:{}};
 const evidence={
-  snapshot:(source,stats,label)=>{assert.ok(["individual","employer"].includes(source));assert.ok(!JSON.stringify(stats).includes("Individual 001"));},
+  snapshot:(source,stats,label)=>{assert.ok(["individual","employer","recruiter"].includes(source));assert.ok(!JSON.stringify(stats).includes("Individual 001"));},
   get:()=>data,
   monthData:(x,m)=>x.months[m]||{placements:0,deployed:0,invoiced:0,collected:0},
   update:(m,k,v)=>{data.months[m]??={placements:0,deployed:0,invoiced:0,collected:0};data.months[m][k]=v}
