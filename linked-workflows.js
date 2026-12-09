@@ -19,7 +19,7 @@ function get(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x?.v
 function set(x){try{localStorage.setItem(KEY,JSON.stringify(x))}catch(e){}window.dispatchEvent(new Event("cc-linked-updated"))}
 function record(data,kind,summary){
  data.events.unshift({at:new Date().toISOString(),kind,label:summary});data.events=data.events.slice(0,80);set(data);
- evidence?.snapshot(kind==="individual"?"individual":"employer",
+ evidence?.snapshot(kind==="individual"?"individual":kind==="recruiter"?"recruiter":"employer",
   {sharedJobOrders:data.jobs.length,sharedApplications:data.applications.length,sharedPlacements:data.applications.filter(x=>x.status==="Placed").length,sharedRideRequests:data.rides.length,sharedRidesApproved:data.rides.filter(x=>x.specialist==="Approved"&&x.employer==="Approved").length,sharedInvoicesIssued:data.invoices.filter(x=>x.status!=="Draft").length,sharedInvoicesPaid:data.invoices.filter(x=>x.status==="Paid").length},
   summary.replace(/Individual 001|Worker 001/g,"fictional individual"));
 }
@@ -51,7 +51,7 @@ function act(kind,command,rid,raw){
     if(x.applications.filter(a=>a.jobId===job.id&&a.status==="Placed").length>=job.openings)job.status="Filled";
   }else app.status="Declined";
   record(x,kind,"Fictional employer candidate "+(command==="place"?"placement":"decline")+" decision");
-  if(command==="place"&&evidence){const ev=evidence.get(),v=evidence.monthData(ev,monthKey);evidence.update(monthKey,"placements",v.placements+1);evidence.update(monthKey,"deployed",v.deployed+1);}
+  if(command==="place"&&evidence){const ev=evidence.get(),v=evidence.monthData(ev,monthKey);evidence.update(monthKey,"placements",v.placements+1,"employer");evidence.update(monthKey,"deployed",v.deployed+1,"employer");}
   return;
  }
  if(command==="ride"){if(kind!=="individual")throw Error("Individual action only");const cost=Number(raw.cost);
@@ -74,7 +74,7 @@ function act(kind,command,rid,raw){
   const inv=find(x.invoices,rid);if(!inv||inv.status!==(command==="issue"?"Draft":"Issued"))throw Error("Invoice no longer eligible for this action");
   inv.status=command==="issue"?"Issued":"Paid";record(x,kind,"Fictional invoice "+(command==="issue"?"issued":"marked collected"));
   if(evidence){const ev=evidence.get(),v=evidence.monthData(ev,monthKey),field=command==="issue"?"invoiced":"collected";
-    evidence.update(monthKey,field,Math.round((v[field]+inv.amount)*100)/100);}
+    evidence.update(monthKey,field,Math.round((v[field]+inv.amount)*100)/100,"employer");}
   return;
  }
  throw Error("Unsupported demonstration action");
