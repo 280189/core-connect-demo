@@ -20,6 +20,7 @@ jobs:
           node --check investor-app.js
           node --check operating-evidence.js
           node --check linked-workflows.js
+          node --check document-center.js
           node scripts/test-linked-workflows.mjs
           node scripts/test-operating-evidence.mjs
           node --check appearance.js
@@ -39,6 +40,8 @@ jobs:
           test -s operating-evidence.js
           test -s linked-workflows.js
           test -s linked-workflows.css
+          test -s document-center.js
+          test -s document-center.css
           test -s appearance.js
           test -s appearance.css
           test -s individual-app.css
