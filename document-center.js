@@ -54,7 +54,13 @@ function pickerFiles(files){
  const total=entries.reduce((n,x)=>n+x.file.size,0)+pending.reduce((n,x)=>n+x.size,0)+valid.reduce((n,x)=>n+x.size,0)+f.size;
  if(total>totalCap){notice("32 MB total memory limit reached.");break}
  valid.push(f)}
+ const previousCategory=modal.querySelector('#cc-doc-form [name="category"]')?.value;
+ const previousDescription=modal.querySelector('#cc-doc-form [name="description"]')?.value;
  pending.push(...valid);draw();
+ const categoryField=modal.querySelector('#cc-doc-form [name="category"]');
+ if(categoryField&&options.includes(previousCategory))categoryField.value=previousCategory;
+ const descriptionField=modal.querySelector('#cc-doc-form [name="description"]');
+ if(descriptionField&&typeof previousDescription==="string")descriptionField.value=previousDescription;
  if(arr.length&&!valid.length)notice("No attachments added. Only supported example files are accepted.");
 }
 function clearPreview(){if(preview){URL.revokeObjectURL(preview);preview=null}}
